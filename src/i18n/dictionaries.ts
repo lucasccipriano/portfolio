@@ -46,6 +46,7 @@ const en = {
     subtitle: "Selected projects from the following companies",
     seeMore: "See more",
     comingSoon: "Coming soon",
+    new: "New",
     seeMoreAbout: "about",
   },
   about: {
@@ -149,6 +150,7 @@ const ptBr: Dictionary = {
     subtitle: "Projetos selecionados das seguintes empresas",
     seeMore: "Ver mais",
     comingSoon: "Em breve",
+    new: "Novo",
     seeMoreAbout: "sobre",
   },
   about: {

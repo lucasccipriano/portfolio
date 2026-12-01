@@ -19,7 +19,9 @@ type Props = {
  * Card de projeto (Figma "Frame 62").
  * O card inteiro é clicável por um único link no título (padrão "stretched link"),
  * para não repetir dois links iguais para quem navega pelo teclado.
- * Case bloqueado (`locked`): ainda sem link, com "Em breve" no lugar de "Ver mais".
+ * Case com senha (`locked`): o link leva à tela de desbloqueio (a própria página do case).
+ * Case não publicado (`comingSoon`): sem link, com "Em breve" no lugar de "Ver mais".
+ * Case recente (`isNew`): tag "Novo" ao lado do nome da empresa.
  */
 export function ProjectCard({
   project,
@@ -30,18 +32,25 @@ export function ProjectCard({
 }: Props) {
   const href = `/${locale}/work/${project.slug}`;
   const period = `${project.period.start} – ${project.period.end}`;
-  const soon = Boolean(project.locked);
+  const soon = Boolean(project.comingSoon);
 
   return (
     <article
-      // Case bloqueado: com mouse, o cursor vira a pílula "Em breve" (ComingSoonCursor).
+      // Case não publicado: com mouse, o cursor vira a pílula "Em breve" (ComingSoonCursor).
       className={`group relative grid rounded-sm has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-8 has-[a:focus-visible]:outline-focus gap-8 lg:grid-cols-[minmax(0,33.3125rem)_minmax(0,1fr)] lg:gap-[clamp(2rem,4.8vw,4.25rem)] ${soon ? "[@media(hover:hover)_and_(pointer:fine)]:cursor-none" : ""}`}
     >
       {soon && <ComingSoonCursor label={dict.works.comingSoon} />}
       <div className="flex flex-col justify-between gap-8 lg:order-1 lg:min-h-[27.25rem]">
         <div className="flex flex-col gap-6">
           <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-body uppercase tracking-wide text-text-secondary">
-            <span>{project.company}</span>
+            <span className="flex items-center gap-3">
+              {project.company}
+              {project.isNew && (
+                <span className="rounded-full bg-text-primary px-2.5 py-1 text-caption leading-none font-medium tracking-wide text-text-inverse">
+                  {dict.works.new}
+                </span>
+              )}
+            </span>
             <span className="flex items-center gap-2">
               <span>{project.category[locale]}</span>
               <span aria-hidden="true">•</span>

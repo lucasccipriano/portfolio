@@ -35,10 +35,3 @@ export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 export const hasLocale = (value: string): value is Locale =>
   (locales as readonly string[]).includes(value);
-
-/** Regra pedida: visitantes no Brasil veem PT-BR, o resto do mundo vê EN. */
-export const localeForCountry = (country: string | null | undefined): Locale | null => {
-  if (!country) return null;
-  const locale: Locale = country.toUpperCase() === "BR" ? "pt-br" : "en";
-  return isActiveLocale(locale) ? locale : fallbackLocale;
-};
