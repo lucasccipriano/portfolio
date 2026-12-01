@@ -97,8 +97,11 @@ export function CaseVideo({
             const reveal = video.closest("[data-reveal]");
             const pending = reveal && revealActive() && !isRevealed(reveal);
             const start = () => visible && !userPaused.current && video.play().catch(() => setPlaying(false));
-            if (pending) window.setTimeout(start, 1100);
-            else start();
+            // Desempenho (LCP): o vídeo só começa a baixar depois que a página terminou de carregar,
+            // para não disputar a banda com a capa (imagem) e os scripts. Até lá aparece a capa.
+            const afterLoad = (fn: () => void) =>
+              document.readyState === "complete" ? fn() : window.addEventListener("load", fn, { once: true });
+            afterLoad(() => (pending ? window.setTimeout(start, 1100) : start()));
           }
         } else if (!entry.isIntersecting) {
           visible = false;
@@ -152,8 +155,8 @@ export function CaseVideo({
         muted
         loop
         playsInline
-        // Só o vídeo do topo baixa os dados de início; os outros baixam quando forem tocar (economiza banda no carregamento).
-        preload={preload ? "metadata" : "none"}
+        // Nenhum vídeo baixa nada no carregamento: só quando for tocar (depois do `load`), para não atrasar a capa.
+        preload="none"
         aria-hidden="true"
         tabIndex={-1}
         onPlay={() => setPlaying(true)}

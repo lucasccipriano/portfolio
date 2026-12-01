@@ -49,16 +49,21 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html lang={htmlLang[locale]} suppressHydrationWarning>
       <head>
-        {/* Hotjar Tracking Code for Portfólio - Lucas Cipriano */}
+        {/* Hotjar Tracking Code for Portfólio - Lucas Cipriano.
+            Desempenho: a fila `hj` existe desde o início (nada se perde), mas o script do Hotjar (~65 KB e a
+            tarefa mais longa da página) só é baixado na 1ª interação da pessoa ou 4s depois do carregamento. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(h,o,t,j,a,r){
+            __html: `(function(h,o,t,j){
         h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
         h._hjSettings={hjid:6844297,hjsv:6};
-        a=o.getElementsByTagName('head')[0];
-        r=o.createElement('script');r.async=1;
-        r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
-        a.appendChild(r);
+        var done=false,ev=['pointerdown','keydown','scroll','touchstart'];
+        function load(){if(done)return;done=true;ev.forEach(function(e){h.removeEventListener(e,load)});
+          var r=o.createElement('script');r.async=1;r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
+          o.getElementsByTagName('head')[0].appendChild(r);}
+        ev.forEach(function(e){h.addEventListener(e,load,{once:true,passive:true})});
+        function later(){setTimeout(load,4000)}
+        if(o.readyState==='complete')later();else h.addEventListener('load',later,{once:true});
     })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');`,
           }}
         />
