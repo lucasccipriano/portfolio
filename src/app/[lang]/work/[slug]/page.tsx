@@ -103,6 +103,20 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
     );
   }
 
+  // Case da Privacy sem senha (`locked: false`): abre direto, com o mesmo cabeçalho e rodapé dos outros cases.
+  if (project.slug === "privacy-login") {
+    return (
+      <>
+        <CaseHeader locale={lang} dict={dict} caseName={project.shortTitle[lang]} />
+        <main id="main" tabIndex={-1} className="focus:outline-none">
+          <PrivacyCase project={project} content={privacyLogin[lang]} locale={lang} />
+        </main>
+        <ClosingFooter locale={lang} dict={dict} />
+        <JsonLd data={projectGraph(project, lang)} />
+      </>
+    );
+  }
+
   const caseStudy = getCase(project.slug);
   const date = new Intl.DateTimeFormat(htmlLang[lang], { dateStyle: "long", timeZone: "UTC" });
 
