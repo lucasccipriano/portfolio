@@ -74,7 +74,8 @@ export const projects: Project[] = [
     datePublished: "2026-11-05",
     dateModified: "2026-11-05",
     keywords: ["login", "authentication", "conversion", "Privacy", "UX"],
-    locked: true,
+    // Tela de senha desligada: o case abre direto para todos. Para voltar a pedir senha, troque para `true`.
+    locked: false,
     isNew: true,
   },
   {

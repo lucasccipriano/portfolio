@@ -103,18 +103,28 @@ export function PrivacyCase({ project, content: c, locale }: Props) {
             <div className="flex flex-col gap-10">
               <dl data-reveal className="flex flex-col gap-6">
                 {c.tldr.map((row) => (
-                  <div key={row.label} className="grid gap-2 border-b border-border pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[12.5rem_minmax(0,1fr)] sm:gap-4">
+                  <div key={row.label} className="grid gap-2 border-b border-[#eee] pb-4 last:border-b-0 last:pb-0 sm:grid-cols-[12.5rem_minmax(0,1fr)] sm:gap-4">
                     <dt className="text-body-xl font-medium leading-[1.875rem] text-text-secondary">{row.label}</dt>
                     <dd className="text-[1.0625rem] leading-[1.625rem] text-black lg:text-[1.125rem]">{row.text}</dd>
                   </div>
                 ))}
               </dl>
-              {/* Números do resultado, separados por linhas verticais (Figma: 3 colunas de 312px). */}
-              <dl data-reveal style={revealDelay(120)} className="grid gap-8 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-border">
-                {c.metrics.map((metric) => (
-                  <div key={metric.value} className="flex flex-col-reverse items-center gap-2 text-center text-black sm:px-4">
-                    <dt className="text-[1.125rem] leading-[1.625rem] lg:text-[1.25rem]">{metric.label}</dt>
-                    <dd className="text-[2.5rem] font-medium leading-[1.35] lg:text-[3rem]">{metric.value}</dd>
+              {/* Números do resultado (Figma "Challenge Item"): colunas de 312px com 8px de respiro vertical e,
+                  entre elas, uma linha vertical de 99px no meio do espaço que sobra (16px de folga de cada lado).
+                  A 2ª e a 3ª colunas ocupam o espaço livre e desenham a linha no próprio fundo (::before),
+                  para o <dl> continuar só com pares <dt>/<dd>. */}
+              <dl data-reveal style={revealDelay(120)} className="flex flex-col items-center gap-8 sm:flex-row sm:gap-4">
+                {c.metrics.map((metric, index) => (
+                  <div
+                    key={metric.value}
+                    className={`flex flex-col-reverse items-center gap-2 py-2 text-center text-black ${
+                      index === 0
+                        ? "sm:w-[19.5rem] sm:shrink"
+                        : "relative sm:min-w-0 sm:flex-1 sm:items-end sm:before:absolute sm:before:top-1/2 sm:before:left-[calc((100%-20.5rem)/2)] sm:before:h-[6.1875rem] sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-[#eee]"
+                    }`}
+                  >
+                    <dt className="text-[1.125rem] leading-[1.625rem] sm:w-[19.5rem] sm:max-w-full lg:text-[1.25rem]">{metric.label}</dt>
+                    <dd className="text-[2.5rem] font-medium leading-[1.35] whitespace-nowrap sm:w-[19.5rem] sm:max-w-full lg:text-[3rem]">{metric.value}</dd>
                   </div>
                 ))}
               </dl>
