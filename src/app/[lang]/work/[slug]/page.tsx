@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { hasLocale, htmlLang, activeLocales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -15,6 +16,38 @@ import { CaseStudy } from "@/components/case/CaseStudy";
 import { CaseHeader } from "@/components/case/CaseHeader";
 import { getCase } from "@/content/cases";
 import { LockedCase } from "@/components/case/LockedCase";
+import { PrivacyCase } from "@/components/case/privacy/PrivacyCase";
+import { privacyLogin } from "@/content/cases/privacy-login";
+import { hasCaseAccess } from "@/lib/case-access";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/dictionaries";
+import type { Project } from "@/content/projects";
+
+/**
+ * Case protegido: sem o cookie de acesso, só a tela de desbloqueio; com ele, o case completo.
+ * Lê cookie, então fica dentro de <Suspense> (o resto da página continua pré-renderizado).
+ */
+async function ProtectedCase({ project, lang, dict }: { project: Project; lang: Locale; dict: Dictionary }) {
+  if (project.slug === "privacy-login" && (await hasCaseAccess(project.slug))) {
+    return (
+      <>
+        <main id="main" tabIndex={-1} className="focus:outline-none">
+          <PrivacyCase project={project} content={privacyLogin[lang]} locale={lang} />
+        </main>
+        <ClosingFooter locale={lang} dict={dict} />
+      </>
+    );
+  }
+  return (
+    <main id="main" tabIndex={-1} className="focus:outline-none">
+      <LockedCase
+        slug={project.slug}
+        locale={lang}
+        logo={{ src: project.cover.src, width: project.cover.width, height: project.cover.height, alt: project.cover.alt[lang] }}
+      />
+    </main>
+  );
+}
 
 /**
  * Página toda depende do slug, e todos os slugs são gerados no build (generateStaticParams):
@@ -58,17 +91,14 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
   if (!hasLocale(lang) || !project) notFound();
   const dict = getDictionary(lang);
 
-  // Case protegido por senha: tela inteira de desbloqueio (header com Voltar/Esc, sem rodapé).
+  // Case protegido por senha: tela de desbloqueio (sem rodapé) ou, já desbloqueado, o case completo.
   if (project.locked) {
     return (
       <>
         <CaseHeader locale={lang} dict={dict} caseName={project.shortTitle[lang]} />
-        <main id="main" tabIndex={-1} className="focus:outline-none">
-          <LockedCase
-            locale={lang}
-            logo={{ src: project.cover.src, width: project.cover.width, height: project.cover.height, alt: project.cover.alt[lang] }}
-          />
-        </main>
+        <Suspense fallback={<div className="min-h-[calc(100svh-var(--header-h))]" />}>
+          <ProtectedCase project={project} lang={lang} dict={dict} />
+        </Suspense>
       </>
     );
   }

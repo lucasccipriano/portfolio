@@ -7,7 +7,8 @@ import { LightboxDialog } from "../ImageLightbox";
 
 type Props = {
   webm: string;
-  mp4: string;
+  /** Versão MP4 (H.264) para navegadores sem VP9; opcional quando só existe o WebM. */
+  mp4?: string;
   poster: string;
   /** Descrição do vídeo para leitores de tela. */
   description: string;
@@ -163,7 +164,7 @@ export function CaseVideo({
         className="absolute inset-0 size-full object-cover opacity-0 data-[ready=true]:opacity-100"
       >
         <source src={webm} type='video/webm; codecs="vp9"' />
-        <source src={mp4} type="video/mp4" />
+        {mp4 && <source src={mp4} type="video/mp4" />}
       </video>
       <figcaption className="sr-only">{description}</figcaption>
 
@@ -211,7 +212,7 @@ export function CaseVideo({
           }}
         >
           <source src={webm} type='video/webm; codecs="vp9"' />
-          <source src={mp4} type="video/mp4" />
+          {mp4 && <source src={mp4} type="video/mp4" />}
         </video>
       </LightboxDialog>
     </figure>

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useId, useState } from "react";
+import { useActionState, useEffect, useId, useState } from "react";
 import type { Locale } from "@/i18n/config";
 import { revealDelay } from "@/lib/reveal";
 import { unlockCase, type UnlockState } from "@/lib/unlock-case";
@@ -13,39 +13,39 @@ const copy = {
   "pt-br": {
     title: "Desbloqueio com senha",
     intro: "Algumas informações desse case não podem ser apresentadas abertamente.",
-    ask: "Me pergunte sobre a senha no meu LinkedIn",
+    ask: "Me pergunte sobre a senha",
     newTab: "(abre em nova aba)",
     label: "Senha",
     placeholder: "Digite a senha",
     submit: "Desbloquear",
     checking: "Verificando…",
     error: "Senha incorreta. Confira e tente de novo.",
-    ok: "Senha correta. O case completo estará disponível em breve.",
+    ok: "Senha correta. Abrindo o case…",
   },
   en: {
     title: "Password unlock",
     intro: "Some information in this case can’t be shared publicly.",
-    ask: "Ask me for the password on LinkedIn",
+    ask: "Ask me for the password",
     newTab: "(opens in a new tab)",
     label: "Password",
     placeholder: "Enter the password",
     submit: "Unlock",
     checking: "Checking…",
     error: "Incorrect password. Please check it and try again.",
-    ok: "Correct password. The full case will be available soon.",
+    ok: "Correct password. Opening the case…",
   },
 } satisfies Record<Locale, Record<string, string>>;
 
-type Props = { locale: Locale; logo: { src: string; width: number; height: number; alt: string } };
+type Props = { slug: string; locale: Locale; logo: { src: string; width: number; height: number; alt: string } };
 
 /**
  * Tela inteira de desbloqueio de um case protegido (referência: tela de 2FA do WeTransfer, com o logo da Privacy),
  * no visual dos formulários do Tailwind UI ("Simple sign-in"): coluna estreita, rótulo acima do campo,
  * borda fina com anel de foco, erro em vermelho com ícone. Cor de destaque: cinza-escuro (no lugar do índigo).
  * Entra com o mesmo efeito do topo das páginas do site (reveal-intro, em cascata).
- * A senha é conferida no servidor (`unlockCase`).
+ * A senha é conferida no servidor (`unlockCase`); certa, a página recarrega e o servidor já entrega o case.
  */
-export function LockedCase({ locale, logo }: Props) {
+export function LockedCase({ slug, locale, logo }: Props) {
   const t = copy[locale];
   const inputId = useId();
   const messageId = useId();
@@ -53,6 +53,11 @@ export function LockedCase({ locale, logo }: Props) {
   const [state, action, pending] = useActionState<UnlockState, FormData>(unlockCase, { status: "idle" });
 
   const invalid = state.status === "error";
+
+  // Senha certa: o cookie de acesso já foi gravado; recarrega para o servidor entregar o case (do topo).
+  useEffect(() => {
+    if (state.status === "ok") window.location.reload();
+  }, [state.status]);
 
   return (
     <div className="flex min-h-[calc(100svh-var(--header-h))] flex-col items-center justify-center px-8 py-12">
@@ -83,6 +88,7 @@ export function LockedCase({ locale, logo }: Props) {
 
       <div className="reveal-intro mt-10 w-full max-w-[24rem]" style={revealDelay(280)}>
         <form action={action} className="space-y-6">
+          <input type="hidden" name="slug" value={slug} />
           <div>
             <label htmlFor={inputId} className="block text-base/6 font-medium text-[#101828]">
               {t.label}

@@ -32,9 +32,51 @@ export type Project = {
    * a página não é indexada e fica fora do sitemap.
    */
   locked?: boolean;
+  /** Case ainda não publicado: o card fica sem link, com "Em breve" no lugar de "Ver mais". */
+  comingSoon?: boolean;
+  /** Case recente: tag "Novo" ao lado do nome da empresa no card. */
+  isNew?: boolean;
 };
 
 export const projects: Project[] = [
+  {
+    // Case protegido por senha (Figma "3", nó 352:1699): o "Ver mais" abre a tela "Desbloqueio com senha".
+    slug: "privacy-login",
+    company: "Privacy",
+    category: { en: "Web - Mobile", "pt-br": "Web - Mobile" },
+    period: { start: 2025, end: 2026 },
+    shortTitle: { en: "Login redesign", "pt-br": "Redesign do login" },
+    title: {
+      en: "Unlocking five-figure daily revenue with a login redesign",
+      "pt-br": "Destravando receita de 5 dígitos por dia com o redesign do login",
+    },
+    summary: {
+      en: "How the login flow redesign cut the number of users locked out per day by 70% and increased daily revenue in my first 30 days.",
+      "pt-br": "Como o redesign do fluxo de login fez os usuários bloqueados por dia caírem 70% e aumentou o faturamento diário nos meus primeiros 30 dias.",
+    },
+    cover: {
+      src: "/images/work/privacy/privacy-logo.svg",
+      width: 350,
+      height: 73,
+      logo: true,
+      background: "#f4eee2",
+      alt: { en: "Privacy logo", "pt-br": "Logo da Privacy" },
+    },
+    hoverVideo: {
+      webm: "/videos/home/home-privacy.webm",
+      mp4: "/videos/home/gerados/home-privacy.mp4",
+    },
+    facts: {
+      role: { en: "Senior Product Designer", "pt-br": "Product Designer Sênior" },
+      platforms: { en: "Web, Mobile", "pt-br": "Web, Mobile" },
+      team: { en: [], "pt-br": [] },
+    },
+    datePublished: "2026-11-05",
+    dateModified: "2026-11-05",
+    keywords: ["login", "authentication", "conversion", "Privacy", "UX"],
+    locked: true,
+    isNew: true,
+  },
   {
     slug: "nos-tv-onboarding",
     company: "NOS",
@@ -75,43 +117,6 @@ export const projects: Project[] = [
     datePublished: "2026-10-20",
     dateModified: "2026-10-20",
     keywords: ["onboarding", "TV", "streaming", "Android TV", "tvOS", "NOS", "UX"],
-  },
-  {
-    // Case protegido por senha (Figma "3", nó 352:1699): o "Ver mais" abre a tela "Desbloqueio com senha".
-    slug: "privacy-login",
-    company: "Privacy",
-    category: { en: "Web - Mobile", "pt-br": "Web - Mobile" },
-    period: { start: 2025, end: 2026 },
-    shortTitle: { en: "Login redesign", "pt-br": "Redesign do login" },
-    title: {
-      en: "Unlocking five-figure daily revenue with a login redesign",
-      "pt-br": "Destravando receita de 5 dígitos por dia com o redesign do login",
-    },
-    summary: {
-      en: "How the login flow redesign cut the number of users locked out per day by 70% and increased daily revenue.",
-      "pt-br": "Como o redesign do fluxo de login fez os usuários bloqueados por dia caírem 70% e aumentou o faturamento diário.",
-    },
-    cover: {
-      src: "/images/work/privacy/privacy-logo.svg",
-      width: 350,
-      height: 73,
-      logo: true,
-      background: "#f4eee2",
-      alt: { en: "Privacy logo", "pt-br": "Logo da Privacy" },
-    },
-    hoverVideo: {
-      webm: "/videos/home/home-privacy.webm",
-      mp4: "/videos/home/gerados/home-privacy.mp4",
-    },
-    facts: {
-      role: { en: "Senior Product Designer", "pt-br": "Product Designer Sênior" },
-      platforms: { en: "Web, Mobile", "pt-br": "Web, Mobile" },
-      team: { en: [], "pt-br": [] },
-    },
-    datePublished: "2026-11-05",
-    dateModified: "2026-11-05",
-    keywords: ["login", "authentication", "conversion", "Privacy", "UX"],
-    locked: true,
   },
 ];
 

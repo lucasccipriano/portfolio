@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { Locale } from "@/i18n/config";
 import type { CarouselImage } from "@/content/media";
 import { CloseIcon } from "./Icons";
+import { useDragScroll } from "@/lib/use-drag-scroll";
 
 type Props = {
   item: CarouselImage | null;
@@ -12,6 +13,11 @@ type Props = {
   closeLabel: string;
   /** Devolver o foco à imagem clicada ao fechar (ver LightboxDialog). */
   restoreFocus: boolean;
+  /**
+   * Imagens muito largas (fluxos): em vez de caber inteira na tela, ocupa a altura toda
+   * (até o tamanho original) e rola/arrasta para os lados.
+   */
+  pan?: boolean;
   onClose: () => void;
 };
 
@@ -29,9 +35,9 @@ type DialogProps = {
   children: ReactNode;
 };
 
-/** Classes da imagem ampliada: tamanho original, reduzido só o necessário para caber na tela. */
+/** Classes da imagem ampliada: o maior tamanho que cabe na tela inteira (só uma margem de 1rem). */
 const lightboxMediaClass =
-  "h-auto max-h-[calc(100dvh-7rem)] w-auto max-w-[calc(100vw-2rem)] rounded-card object-contain shadow-2xl sm:max-w-[calc(100vw-6rem)]";
+  "h-auto max-h-[calc(100dvh-2rem)] w-auto max-w-[calc(100vw-2rem)] rounded-card object-contain shadow-2xl";
 
 /**
  * Overlay escuro para mídia ampliada (imagens e vídeos).
@@ -98,7 +104,8 @@ export function LightboxDialog({ open, label, closeLabel, restoreFocus, onClose,
 }
 
 /** Imagem ampliada sobre o overlay. */
-export function ImageLightbox({ item, locale, closeLabel, restoreFocus, onClose }: Props) {
+export function ImageLightbox({ item, locale, closeLabel, restoreFocus, pan = false, onClose }: Props) {
+  if (pan) return <PanLightbox item={item} locale={locale} closeLabel={closeLabel} restoreFocus={restoreFocus} onClose={onClose} />;
   return (
     <LightboxDialog
       open={item !== null}
@@ -117,7 +124,52 @@ export function ImageLightbox({ item, locale, closeLabel, restoreFocus, onClose 
           quality={100}
           loading="eager"
           className={`pointer-events-none select-none ${lightboxMediaClass}`}
+          // Largura explícita: o maior tamanho que cabe na tela, mantendo a proporção
+          // (com w-auto o navegador usava o tamanho do arquivo carregado, menor que a tela).
+          style={{ width: `min(100vw - 2rem, (100dvh - 2rem) * ${item.image.width / item.image.height})` }}
         />
+      )}
+    </LightboxDialog>
+  );
+}
+
+/** Imagem larga ampliada na altura toda da tela, navegável arrastando, rolando ou pelas setas. */
+function PanLightbox({ item, locale, closeLabel, restoreFocus, onClose }: Omit<Props, "pan">) {
+  const { ref, dragging, consumeDrag, handlers } = useDragScroll<HTMLDivElement>();
+
+  return (
+    <LightboxDialog
+      open={item !== null}
+      label={item?.alt[locale]}
+      closeLabel={closeLabel}
+      restoreFocus={restoreFocus}
+      onClose={onClose}
+    >
+      {item && (
+        <div
+          ref={ref}
+          tabIndex={0}
+          aria-label={item.alt[locale]}
+          role="region"
+          {...handlers}
+          onClick={(event) => {
+            // Clique (sem arrastar) fora da imagem fecha, como no resto do overlay.
+            if (!consumeDrag() && event.target === event.currentTarget) onClose();
+          }}
+          className={`flex h-dvh w-screen overflow-auto overscroll-contain focus:outline-none ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
+        >
+          <Image
+            src={item.image}
+            alt=""
+            width={item.image.width}
+            height={item.image.height}
+            unoptimized
+            draggable={false}
+            loading="eager"
+            className="pointer-events-none m-auto block w-auto max-w-none select-none"
+            style={{ height: `min(100dvh, ${item.image.height}px)` }}
+          />
+        </div>
       )}
     </LightboxDialog>
   );
