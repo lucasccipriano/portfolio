@@ -96,7 +96,9 @@ export function PrivacyCase({ project, content: c, locale }: Props) {
       <div className="container-page">
         {/* ---------- TL;DR + números ---------- */}
         <section aria-labelledby="tldr-title" className="pt-[clamp(3.5rem,2rem+5vw,6.5rem)]">
-          <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,68.1875rem)]">
+          {/* minmax(0,1fr) também no mobile: sem isso a coluna única cresce até a largura dos 3 números
+              e empurra os textos para fora da tela. No desktop, o título nunca fica com menos que a própria largura. */}
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-6 lg:grid-cols-[max-content_minmax(0,68.1875rem)] lg:justify-between">
             <h2 data-reveal id="tldr-title" className="text-body font-medium leading-[1.2] tracking-[-0.03em] text-text-primary">
               {c.labels.tldr}
             </h2>
@@ -113,18 +115,18 @@ export function PrivacyCase({ project, content: c, locale }: Props) {
                   entre elas, uma linha vertical de 99px no meio do espaço que sobra (16px de folga de cada lado).
                   A 2ª e a 3ª colunas ocupam o espaço livre e desenham a linha no próprio fundo (::before),
                   para o <dl> continuar só com pares <dt>/<dd>. */}
-              <dl data-reveal style={revealDelay(120)} className="flex flex-col items-center gap-8 sm:flex-row sm:gap-4">
+              <dl data-reveal style={revealDelay(120)} className="flex flex-col items-center gap-8 md:flex-row md:gap-4">
                 {c.metrics.map((metric, index) => (
                   <div
                     key={metric.value}
                     className={`flex flex-col-reverse items-center gap-2 py-2 text-center text-black ${
                       index === 0
-                        ? "sm:w-[19.5rem] sm:shrink"
-                        : "relative sm:min-w-0 sm:flex-1 sm:items-end sm:before:absolute sm:before:top-1/2 sm:before:left-[calc((100%-20.5rem)/2)] sm:before:h-[6.1875rem] sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-[#eee]"
+                        ? "md:min-w-0 md:flex-1 xl:w-[19.5rem] xl:flex-none"
+                        : "relative md:min-w-0 md:flex-1 md:items-end md:before:absolute md:before:top-1/2 md:before:left-[max(0px,calc((100%-20.5rem)/2))] md:before:h-[6.1875rem] md:before:w-px md:before:-translate-y-1/2 md:before:bg-[#eee]"
                     }`}
                   >
-                    <dt className="text-[1.125rem] leading-[1.625rem] sm:w-[19.5rem] sm:max-w-full lg:text-[1.25rem]">{metric.label}</dt>
-                    <dd className="text-[2.5rem] font-medium leading-[1.35] whitespace-nowrap sm:w-[19.5rem] sm:max-w-full lg:text-[3rem]">{metric.value}</dd>
+                    <dt className="text-[1.125rem] leading-[1.625rem] md:w-[19.5rem] md:max-w-full lg:text-[1.25rem]">{metric.label}</dt>
+                    <dd className="text-[2.5rem] font-medium leading-[1.35] whitespace-nowrap md:w-[19.5rem] md:max-w-full lg:text-[3rem]">{metric.value}</dd>
                   </div>
                 ))}
               </dl>
