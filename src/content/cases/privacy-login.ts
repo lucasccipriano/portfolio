@@ -614,7 +614,7 @@ const pt: PrivacyCaseContent = {
       },
     ],
     cover: rebrandingImage(
-      "screen-mobile.png",
+      "rebranding-mobile.png",
       2624,
       1476,
       "Três celulares com o login da nova marca no mobile, cada um com um feedback: senha incorreta com o número de tentativas restantes (vermelho), e-mail de confirmação de conta enviado (amarelo) e e-mail de redefinição enviado com sucesso (verde).",
@@ -717,11 +717,14 @@ const en: PrivacyCaseContent = {
     caption: "Before × after",
     before: {
       ...pt.comparison.before,
-      alt: "Privacy’s old login screen, with the light red warning “Invalid password. After the fifth attempt access will be blocked for 4 hours”.",
+      // Versão em inglês da captura (textos da interface traduzidos).
+      src: `${privacyFolder}/login-old-en.png`,
+      alt: "Privacy’s old login screen, with the light red warning “Invalid password. After the fifth attempt, access will be blocked for 4 hours”.",
     },
     after: {
       ...pt.comparison.after,
-      alt: "Privacy’s new login screen, with the warning “Invalid password or email. You have 4 more attempts before the temporary block” and sign-in with Google, X and Apple.",
+      src: `${privacyFolder}/login-new-en.png`,
+      alt: "Privacy’s new login screen, with the warning “Invalid email or password. You have 4 more attempts before the temporary lockout” and sign-in with Google, X and Apple.",
     },
   },
 
@@ -898,6 +901,7 @@ const en: PrivacyCaseContent = {
       text: "I redesigned the flow attempt by attempt. From the 2nd attempt on, the message offers a password reset. On the last one, users are warned they’ll be locked out and get a way to recover their account. The same feedback now applies to Google and X sign-in, which used to show “Access validated successfully” and send users back to the login screen with no explanation.",
       image: {
         ...pt.solution.invalidFlow.image,
+        src: `${privacyFolder}/solution/invalid-flow-en.png`,
         alt: "Flowchart of the five login attempts. Entering the right password on any attempt leads to Privacy’s home. Each error shows a message with the remaining attempts; from the second error on it includes a link to recover the password, which is also sent by email, and on the last one it warns that the account will be locked.",
       },
     },
@@ -1051,7 +1055,7 @@ const en: PrivacyCaseContent = {
     ],
     cover: {
       ...pt.rebranding.cover,
-      src: `${privacyFolder}/rebranding/screen-mobile-en.png`,
+      src: `${privacyFolder}/rebranding/rebranding-mobile-en.png`,
       alt: "Three phones with the new-brand mobile login, each with a feedback message: wrong password with the remaining attempts (red), account confirmation email sent (yellow) and reset email sent successfully (green).",
     },
   },
