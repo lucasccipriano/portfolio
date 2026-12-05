@@ -24,29 +24,23 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import type { Project } from "@/content/projects";
 
 /**
- * Case protegido: sem o cookie de acesso, só a tela de desbloqueio; com ele, o case completo.
- * Lê cookie, então fica dentro de <Suspense> (o resto da página continua pré-renderizado).
+ * Case protegido, parte que depende do cookie de acesso (fica dentro de <Suspense>).
+ * Sem acesso não renderiza nada: a tela de senha já veio no HTML estático (ver ProjectPage).
+ * Com acesso, entrega o case; o `data-case-content` esconde a tela de senha via CSS.
  */
-async function ProtectedCase({ project, lang, dict }: { project: Project; lang: Locale; dict: Dictionary }) {
-  if (project.slug === "privacy-login" && (await hasCaseAccess(project.slug))) {
-    return (
-      <>
-        <main id="main" tabIndex={-1} className="focus:outline-none">
-          <PrivacyCase project={project} content={privacyLogin[lang]} locale={lang} />
-        </main>
-        <ClosingFooter locale={lang} dict={dict} />
-      </>
-    );
-  }
+async function UnlockedCase({ project, lang }: { project: Project; lang: Locale }) {
+  if (project.slug !== "privacy-login" || !(await hasCaseAccess(project.slug))) return null;
   return (
-    <main id="main" tabIndex={-1} className="focus:outline-none">
-      <LockedCase
-        slug={project.slug}
-        locale={lang}
-        logo={{ src: project.cover.src, width: project.cover.width, height: project.cover.height, alt: project.cover.alt[lang] }}
-      />
-    </main>
+    <div data-case-content>
+      <PrivacyCase project={project} content={privacyLogin[lang]} locale={lang} />
+    </div>
   );
+}
+
+/** Rodapé do case protegido: só aparece junto com o case desbloqueado. */
+async function UnlockedFooter({ project, lang, dict }: { project: Project; lang: Locale; dict: Dictionary }) {
+  if (project.slug !== "privacy-login" || !(await hasCaseAccess(project.slug))) return null;
+  return <ClosingFooter locale={lang} dict={dict} />;
 }
 
 /**
@@ -91,15 +85,29 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/work/[s
   if (!hasLocale(lang) || !project) notFound();
   const dict = getDictionary(lang);
 
-  // Case protegido por senha: tela de desbloqueio (sem rodapé) ou, já desbloqueado, o case completo.
+  // Case protegido por senha. A tela de desbloqueio vai no HTML estático (aparece na hora, sem esperar o servidor);
+  // só o case desbloqueado depende do cookie e chega depois, por streaming. Quando ele chega,
+  // a tela de senha some via CSS (:has), sem remontar o formulário de quem já está digitando.
   if (project.locked) {
     return (
-      <>
+      <div className="[&:has([data-case-content])_[data-case-lock]]:hidden">
         <CaseHeader locale={lang} dict={dict} caseName={project.shortTitle[lang]} />
-        <Suspense fallback={<div className="min-h-[calc(100svh-var(--header-h))]" />}>
-          <ProtectedCase project={project} lang={lang} dict={dict} />
+        <main id="main" tabIndex={-1} className="focus:outline-none">
+          <div data-case-lock>
+            <LockedCase
+              slug={project.slug}
+              locale={lang}
+              logo={{ src: project.cover.src, width: project.cover.width, height: project.cover.height, alt: project.cover.alt[lang] }}
+            />
+          </div>
+          <Suspense fallback={null}>
+            <UnlockedCase project={project} lang={lang} />
+          </Suspense>
+        </main>
+        <Suspense fallback={null}>
+          <UnlockedFooter project={project} lang={lang} dict={dict} />
         </Suspense>
-      </>
+      </div>
     );
   }
 

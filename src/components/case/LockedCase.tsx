@@ -7,6 +7,9 @@ import { revealDelay } from "@/lib/reveal";
 import { unlockCase, type UnlockState } from "@/lib/unlock-case";
 import { ExternalLink } from "../ExternalLink";
 
+/** Entrada mais curta que a do resto do site: a tela de senha precisa aparecer rápido. */
+const fast = { animationDuration: "0.5s" };
+
 const LINKEDIN = "https://www.linkedin.com/in/lucas-cipriano/";
 
 const copy = {
@@ -54,10 +57,23 @@ export function LockedCase({ slug, locale, logo }: Props) {
 
   const invalid = state.status === "error";
 
+  // Acabou de desbloquear e a página recarregou: a tela de senha (HTML estático) aparece por um instante
+  // até o case chegar. Nesse meio-tempo mostra "Abrindo o case…" em vez do formulário vazio.
+  const [opening, setOpening] = useState(false);
+  useEffect(() => {
+    const key = `case-unlocking:${slug}`;
+    if (sessionStorage.getItem(key)) {
+      sessionStorage.removeItem(key);
+      setOpening(true);
+    }
+  }, [slug]);
+
   // Senha certa: o cookie de acesso já foi gravado; recarrega para o servidor entregar o case (do topo).
   useEffect(() => {
-    if (state.status === "ok") window.location.reload();
-  }, [state.status]);
+    if (state.status !== "ok") return;
+    sessionStorage.setItem(`case-unlocking:${slug}`, "1");
+    window.location.reload();
+  }, [state.status, slug]);
 
   return (
     <div className="flex min-h-[calc(100svh-var(--header-h))] flex-col items-center justify-center px-8 py-12">
@@ -70,11 +86,12 @@ export function LockedCase({ slug, locale, logo }: Props) {
           unoptimized
           preload
           className="reveal-intro mx-auto h-10 w-auto"
+          style={fast}
         />
-        <h1 className="reveal-intro mt-10 text-2xl/9 font-bold tracking-[-0.03em] text-[#101828]" style={revealDelay(120)}>
+        <h1 className="reveal-intro mt-10 text-2xl/9 font-bold tracking-[-0.03em] text-[#101828]" style={{ ...revealDelay(40), ...fast }}>
           {t.title}
         </h1>
-        <p className="reveal-intro mt-2 text-[1.125rem]/[1.6875rem] text-[#6a7282]" style={revealDelay(200)}>
+        <p className="reveal-intro mt-2 text-[1.125rem]/[1.6875rem] text-[#6a7282]" style={{ ...revealDelay(80), ...fast }}>
           {t.intro}{" "}
           <ExternalLink
             href={LINKEDIN}
@@ -86,7 +103,12 @@ export function LockedCase({ slug, locale, logo }: Props) {
         </p>
       </div>
 
-      <div className="reveal-intro mt-10 w-full max-w-[24rem]" style={revealDelay(280)}>
+      {opening ? (
+        <p role="status" className="mt-10 text-base text-[#6a7282]">
+          {t.ok}
+        </p>
+      ) : (
+      <div className="reveal-intro mt-10 w-full max-w-[24rem]" style={{ ...revealDelay(120), ...fast }}>
         <form action={action} className="space-y-6">
           <input type="hidden" name="slug" value={slug} />
           <div>
@@ -141,6 +163,7 @@ export function LockedCase({ slug, locale, logo }: Props) {
           </button>
         </form>
       </div>
+      )}
     </div>
   );
 }
